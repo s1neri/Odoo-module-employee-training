@@ -1,0 +1,21 @@
+{
+    'name': 'Обучение сотрудников',
+    'version': '19.0.1.0.0',
+    'summary': 'Курсы, участники и результаты обучения',
+    'description': 'Учебный модуль: управление обучением сотрудников',
+    'author': 'Игнатьев С.В.',
+    'category': 'Human Resources',
+    'license': 'LGPL-3',
+    'depends': ['base'],
+    'data': [
+        'security/training_security.xml',
+        'security/ir.model.access.csv',
+        'data/sequence_data.xml',
+        'views/enrollment_views.xml',
+        'views/course_views.xml',
+        'views/training_menus.xml',
+    ],
+    'application': True,
+    'installable': True,
+    'auto_install': False,
+}

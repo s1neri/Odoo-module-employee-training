@@ -1,0 +1,9 @@
+<odoo noupdate="1">
+  <record id="seq_certificate" model="ir.sequence">
+    <field name="name">Сертификат об обучении</field>
+    <field name="code">edu.training.certificate</field>
+    <field name="prefix">CERT/%(year)s/</field>
+    <field name="padding">4</field>
+    <field name="company_id" eval="False"/>
+  </record>
+</odoo>

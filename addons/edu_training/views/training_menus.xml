@@ -1,0 +1,8 @@
+<odoo>
+  <menuitem id="menu_training_root" name="Обучение" sequence="10"
+            groups="group_training_employee"/>
+  <menuitem id="menu_training_courses" name="Курсы" parent="menu_training_root"
+            action="action_courses" sequence="10"/>
+  <menuitem id="menu_training_enrollments" name="Заявки и результаты" parent="menu_training_root"
+            action="action_enrollments" sequence="20"/>
+</odoo>

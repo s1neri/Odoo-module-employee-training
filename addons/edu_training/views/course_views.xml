@@ -1,0 +1,120 @@
+<odoo>
+  <record id="view_course_list" model="ir.ui.view">
+    <field name="name">training.course.list</field>
+    <field name="model">edu.training.course</field>
+    <field name="arch" type="xml">
+      <list decoration-muted="state == 'cancelled'" decoration-success="state == 'done'">
+        <field name="name"/>
+        <field name="trainer_id"/>
+        <field name="date_start"/>
+        <field name="date_end"/>
+        <field name="hours"/>
+        <field name="seats_taken"/>
+        <field name="seats_left"/>
+        <field name="pass_rate"/>
+        <field name="state" widget="badge"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="view_course_form" model="ir.ui.view">
+    <field name="name">training.course.form</field>
+    <field name="model">edu.training.course</field>
+    <field name="arch" type="xml">
+      <form>
+        <header>
+          <button name="action_open" type="object" string="Открыть набор" class="btn-primary"
+                  groups="edu_training.group_training_manager" invisible="state != 'draft'"/>
+          <button name="action_enroll" type="object" string="Записаться" class="btn-primary"
+                  invisible="state != 'open' or seats_left &lt;= 0"/>
+          <button name="action_start" type="object" string="Начать обучение"
+                  groups="edu_training.group_training_trainer" invisible="state != 'open'"/>
+          <button name="action_done" type="object" string="Завершить курс" class="btn-primary"
+                  groups="edu_training.group_training_trainer" invisible="state != 'progress'"/>
+          <button name="action_cancel" type="object" string="Отменить курс"
+                  groups="edu_training.group_training_manager"
+                  invisible="state in ('done', 'cancelled')"/>
+          <field name="state" widget="statusbar" statusbar_visible="draft,open,progress,done"/>
+        </header>
+        <sheet>
+          <div class="oe_title"><h1><field name="name" placeholder="Название курса"
+                 readonly="state in ('done', 'cancelled')"/></h1></div>
+          <group>
+            <group string="Проведение">
+              <field name="trainer_id" readonly="state in ('done', 'cancelled')"/>
+              <field name="date_start" readonly="state in ('done', 'cancelled')"/>
+              <field name="date_end" readonly="state in ('done', 'cancelled')"/>
+              <field name="hours" readonly="state in ('done', 'cancelled')"/>
+            </group>
+            <group string="Набор и результаты">
+              <field name="capacity" readonly="state in ('done', 'cancelled')"/>
+              <field name="seats_taken"/>
+              <field name="seats_left"/>
+              <field name="pass_score" readonly="state not in ('draft', 'open')"/>
+              <field name="pass_rate"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Участники">
+              <field name="enrollment_ids" readonly="1">
+                <list>
+                  <field name="employee_id"/>
+                  <field name="state" widget="badge"/>
+                  <field name="attendance"/>
+                  <field name="score"/>
+                  <field name="result"/>
+                  <field name="certificate_number"/>
+                </list>
+              </field>
+            </page>
+            <page string="Программа">
+              <field name="description" readonly="state in ('done', 'cancelled')"/>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_course_kanban" model="ir.ui.view">
+    <field name="name">training.course.kanban</field>
+    <field name="model">edu.training.course</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="state" records_draggable="false" quick_create="false" group_create="false">
+        <templates>
+          <t t-name="card">
+            <field name="name" class="fw-bold"/>
+            <field name="trainer_id"/>
+            <field name="date_start"/>
+            <div>Свободно мест: <field name="seats_left"/> из <field name="capacity"/></div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+
+  <record id="view_course_search" model="ir.ui.view">
+    <field name="name">training.course.search</field>
+    <field name="model">edu.training.course</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="name"/>
+        <field name="trainer_id"/>
+        <filter name="open" string="Открыт набор" domain="[('state', '=', 'open')]"/>
+        <filter name="my_courses" string="Мои курсы (преподаватель)" domain="[('trainer_id', '=', uid)]"/>
+        <filter name="has_seats" string="Есть свободные места" domain="[('seats_left', '>', 0)]"/>
+        <group>
+          <filter name="group_state" string="Состояние" context="{'group_by': 'state'}"/>
+          <filter name="group_trainer" string="Преподаватель" context="{'group_by': 'trainer_id'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+
+  <record id="action_courses" model="ir.actions.act_window">
+    <field name="name">Курсы</field>
+    <field name="res_model">edu.training.course</field>
+    <field name="view_mode">list,kanban,form</field>
+    <field name="search_view_id" ref="view_course_search"/>
+  </record>
+</odoo>

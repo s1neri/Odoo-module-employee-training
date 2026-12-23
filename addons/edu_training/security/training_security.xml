@@ -1,0 +1,53 @@
+<odoo>
+  <record id="group_training_employee" model="res.groups">
+    <field name="name">Обучение: Сотрудник</field>
+    <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+  </record>
+  <record id="group_training_trainer" model="res.groups">
+    <field name="name">Обучение: Преподаватель</field>
+    <field name="implied_ids" eval="[(4, ref('group_training_employee'))]"/>
+  </record>
+  <record id="group_training_manager" model="res.groups">
+    <field name="name">Обучение: Менеджер</field>
+    <field name="implied_ids" eval="[(4, ref('group_training_trainer'))]"/>
+    <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+  </record>
+
+  <record id="rule_course_employee" model="ir.rule">
+    <field name="name">Сотрудник: опубликованные курсы</field>
+    <field name="model_id" ref="model_edu_training_course"/>
+    <field name="domain_force">[('state', '!=', 'draft')]</field>
+    <field name="groups" eval="[(4, ref('group_training_employee'))]"/>
+  </record>
+  <record id="rule_course_trainer" model="ir.rule">
+    <field name="name">Преподаватель: свои курсы</field>
+    <field name="model_id" ref="model_edu_training_course"/>
+    <field name="domain_force">[('trainer_id', '=', user.id)]</field>
+    <field name="groups" eval="[(4, ref('group_training_trainer'))]"/>
+  </record>
+  <record id="rule_course_manager" model="ir.rule">
+    <field name="name">Менеджер: все курсы</field>
+    <field name="model_id" ref="model_edu_training_course"/>
+    <field name="domain_force">[(1, '=', 1)]</field>
+    <field name="groups" eval="[(4, ref('group_training_manager'))]"/>
+  </record>
+
+  <record id="rule_enrollment_employee" model="ir.rule">
+    <field name="name">Сотрудник: свои заявки</field>
+    <field name="model_id" ref="model_edu_training_enrollment"/>
+    <field name="domain_force">[('employee_id', '=', user.id)]</field>
+    <field name="groups" eval="[(4, ref('group_training_employee'))]"/>
+  </record>
+  <record id="rule_enrollment_trainer" model="ir.rule">
+    <field name="name">Преподаватель: участники своих курсов</field>
+    <field name="model_id" ref="model_edu_training_enrollment"/>
+    <field name="domain_force">[('course_id.trainer_id', '=', user.id)]</field>
+    <field name="groups" eval="[(4, ref('group_training_trainer'))]"/>
+  </record>
+  <record id="rule_enrollment_manager" model="ir.rule">
+    <field name="name">Менеджер: все заявки</field>
+    <field name="model_id" ref="model_edu_training_enrollment"/>
+    <field name="domain_force">[(1, '=', 1)]</field>
+    <field name="groups" eval="[(4, ref('group_training_manager'))]"/>
+  </record>
+</odoo>

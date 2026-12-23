@@ -1,0 +1,96 @@
+<odoo>
+  <record id="view_enrollment_list" model="ir.ui.view">
+    <field name="name">training.enrollment.list</field>
+    <field name="model">edu.training.enrollment</field>
+    <field name="arch" type="xml">
+      <list decoration-success="result == 'passed'" decoration-danger="result == 'failed'">
+        <field name="employee_id"/>
+        <field name="course_id"/>
+        <field name="trainer_id"/>
+        <field name="state" widget="badge"/>
+        <field name="attendance"/>
+        <field name="score"/>
+        <field name="result"/>
+        <field name="certificate_number"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="view_enrollment_form" model="ir.ui.view">
+    <field name="name">training.enrollment.form</field>
+    <field name="model">edu.training.enrollment</field>
+    <field name="arch" type="xml">
+      <form>
+        <header>
+          <button name="action_approve" type="object" string="Одобрить" class="btn-primary"
+                  groups="edu_training.group_training_manager" invisible="state != 'requested'"/>
+          <button name="action_reject" type="object" string="Отклонить"
+                  groups="edu_training.group_training_manager" invisible="state != 'requested'"/>
+          <button name="action_complete" type="object" string="Завершить обучение" class="btn-primary"
+                  groups="edu_training.group_training_trainer" invisible="state != 'approved'"/>
+          <button name="action_cancel" type="object" string="Отменить заявку"
+                  invisible="state not in ('requested', 'approved')"/>
+          <field name="state" widget="statusbar" statusbar_visible="requested,approved,completed"/>
+        </header>
+        <sheet>
+          <group>
+            <group string="Заявка">
+              <field name="course_id" readonly="id"/>
+              <field name="employee_id" readonly="id"/>
+              <field name="trainer_id"/>
+            </group>
+            <group string="Результат">
+              <field name="attendance" readonly="state != 'approved'"/>
+              <field name="score" readonly="state != 'approved'"/>
+              <field name="result"/>
+              <field name="completion_date"/>
+              <field name="certificate_number"/>
+            </group>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_enrollment_kanban" model="ir.ui.view">
+    <field name="name">training.enrollment.kanban</field>
+    <field name="model">edu.training.enrollment</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="state" records_draggable="false" quick_create="false" group_create="false">
+        <templates>
+          <t t-name="card">
+            <field name="employee_id" class="fw-bold"/>
+            <field name="course_id"/>
+            <field name="result"/>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+
+  <record id="view_enrollment_search" model="ir.ui.view">
+    <field name="name">training.enrollment.search</field>
+    <field name="model">edu.training.enrollment</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="course_id"/>
+        <field name="employee_id"/>
+        <filter name="my" string="Мои заявки" domain="[('employee_id', '=', uid)]"/>
+        <filter name="to_approve" string="На рассмотрении" domain="[('state', '=', 'requested')]"/>
+        <filter name="passed" string="Сдано" domain="[('result', '=', 'passed')]"/>
+        <group>
+          <filter name="group_state" string="Состояние" context="{'group_by': 'state'}"/>
+          <filter name="group_course" string="Курс" context="{'group_by': 'course_id'}"/>
+          <filter name="group_result" string="Результат" context="{'group_by': 'result'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+
+  <record id="action_enrollments" model="ir.actions.act_window">
+    <field name="name">Заявки и результаты</field>
+    <field name="res_model">edu.training.enrollment</field>
+    <field name="view_mode">list,kanban,form</field>
+    <field name="search_view_id" ref="view_enrollment_search"/>
+  </record>
+</odoo>
